@@ -79,8 +79,10 @@ scripts/download-pages-artifact.sh --commit <sha> --zip --sha256
    线上完全一致。
 5. Pages artifact 只保留 1 天；tag 必须在构建完成后 1 天内推送，否则需要重跑
    Pages 或改用 `workflow_dispatch` 指向新的构建。
-6. 校验：资产名为 `chat-demo-<tag>.zip`，SHA-256 与 run 日志一致；解压后
+6. 校验：资产名为 `chat-demo-<tag>.zip`，SHA-256 与同一次 run 日志一致；解压后
    `index.html` 可用。
+7. ZIP 内含文件时间戳，SHA-256 每次打包都会变（本地重跑与 CI 不同），不要跨 run
+   比对摘要；要比内容请比对文件清单与单文件哈希。
 
 ## 约定
 
