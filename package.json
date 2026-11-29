@@ -3,6 +3,7 @@
   "version": "0.1.4-fork.1",
   "description": "基于 DeepSeek API 的静态聊天示例。",
   "license": "MIT",
+  "author": "vkyihj",
   "private": true,
   "type": "module",
   "scripts": {

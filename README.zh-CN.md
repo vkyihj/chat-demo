@@ -2,8 +2,11 @@
 
 > **分支说明：** 本仓库是 DeepSeek 官方项目
 > [`deepseek-ai/chat-demo`](https://github.com/deepseek-ai/chat-demo) 的分支，
-> 并非官方仓库，也不代表 DeepSeek 维护或认可；文中的在线体验与 Releases 均指上游项目。
+> 并非官方仓库，也不代表 DeepSeek 维护或认可；文中的在线体验与 Releases 链接均指向上游项目，
+> 本分支自己的构建产物发布在本仓库的 Releases。
 > 本地改动见下文「本地改动」。
+>
+> 本分支由 [@vkyihj](https://github.com/vkyihj) 维护。
 >
 > upstream: `v0.1.4`（对应上游 commit cdf9617）
 

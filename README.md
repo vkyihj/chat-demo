@@ -2,9 +2,12 @@
 
 > **Fork notice:** This repository is a fork of the official DeepSeek
 > [`deepseek-ai/chat-demo`](https://github.com/deepseek-ai/chat-demo). It is not
-> maintained or endorsed by DeepSeek; the online demo and releases below refer
-> to the upstream project. Local changes are listed in
+> maintained or endorsed by DeepSeek; the online demo and upstream release links
+> below refer to the upstream project. Builds of this fork are published in this
+> repository's Releases. Local changes are listed in
 > [Local modifications](#local-modifications).
+>
+> Fork maintained by [@vkyihj](https://github.com/vkyihj).
 >
 > upstream: `v0.1.4` (`cdf9617`)
 
