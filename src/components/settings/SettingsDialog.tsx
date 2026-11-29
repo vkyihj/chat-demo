@@ -13,6 +13,7 @@ import {
 import {
   BackupError,
   clearHistory,
+  countHistorySessions,
   exportHistory,
   importHistory,
 } from '../../services/chat/backup.js'
@@ -337,13 +338,24 @@ const ImportConfirm = ({
           <Button variant="outlined" size="m" autoFocus onClick={historyImport.cancel}>
             {t('cancel')}
           </Button>
-          <Button variant="dangerOutlined" size="m" onClick={() => void historyImport.confirm()}>
+          <Button
+            variant="dangerOutlined"
+            size="m"
+            disabled={historyImport.inspecting}
+            onClick={() => void historyImport.confirm()}
+          >
             {t('historyImportConfirm')}
           </Button>
         </>
       }
     >
-      <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
+      <div className={styles.importConfirmText}>
+        {t(
+          historyImport.sessionCount === 0
+            ? 'historyImportEmptyConfirmDescription'
+            : 'historyImportConfirmDescription'
+        )}
+      </div>
     </Modal>
   )
 }
@@ -447,14 +459,46 @@ const useHistoryImport = () => {
   const [file, setFile] = useState<File | null>(null)
   const [progress, setProgress] = useState<{ processed: number; total?: number } | null>(null)
   const [status, setStatus] = useState<Status>(null)
+  const [sessionCount, setSessionCount] = useState<number | null>(null)
+  const [inspecting, setInspecting] = useState(false)
   const importing = useRef(false)
+  const inspect = useRef(0)
+
+  const cancel = () => {
+    inspect.current += 1
+    setFile(null)
+    setSessionCount(null)
+    setInspecting(false)
+  }
+
+  const select = (next: File) => {
+    const token = ++inspect.current
+    setFile(next)
+    setSessionCount(null)
+    setInspecting(true)
+    void countHistorySessions(next)
+      .then((count) => {
+        if (inspect.current === token) {
+          setSessionCount(count)
+        }
+      })
+      .catch(() => {
+        // 读取失败按未知处理：确认框退回通用文案，导入阶段照常报错。
+      })
+      .finally(() => {
+        if (inspect.current === token) {
+          setInspecting(false)
+        }
+      })
+  }
 
   const confirm = async () => {
-    if (!file || importing.current) {
+    if (!file || importing.current || inspecting) {
       return
     }
     importing.current = true
     setFile(null)
+    setSessionCount(null)
     setProgress({ processed: 0 })
     setStatus(null)
     try {
@@ -475,10 +519,12 @@ const useHistoryImport = () => {
     busy: progress !== null,
     progress,
     status,
-    select: setFile,
-    cancel: () => setFile(null),
+    sessionCount,
+    inspecting,
+    select,
+    cancel,
     dismiss: () => {
-      setFile(null)
+      cancel()
       setStatus(null)
     },
     confirm,

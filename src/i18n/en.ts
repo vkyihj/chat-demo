@@ -114,7 +114,9 @@ export const en = {
   historyImportConfirm: 'Import',
   historyImportConfirmTitle: 'Import chat history?',
   historyImportConfirmDescription:
-    'The uploaded chat history will replace all your current chats. Import anyway?',
+    'The uploaded chat history will replace all your current chats. Models and request parameters are not preserved; imported chats use your current global defaults. Import anyway?',
+  historyImportEmptyConfirmDescription:
+    'This archive contains no chats. Importing it will clear all local records. Continue?',
   historyImportDescription:
     'Importing chat history replaces all local chats and attachments. Supports ZIP files exported from DeepSeek.',
   historyImportedOne: 'Imported 1 chat',

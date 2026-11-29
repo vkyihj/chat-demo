@@ -51,6 +51,10 @@ export const importHistory = (file: File, onProgress?: ImportProgressCallback): 
     return replaceHistory(() => importArchive(file, onProgress))
   })
 
+/** 导入前统计会话数，只用于确认框区分空归档；读取失败不阻止后续导入流程。 */
+export const countHistorySessions = (file: File): Promise<number> =>
+  import('./history/importArchive.js').then(({ countSessions }) => countSessions(file))
+
 /** 确认删除后调用：以空历史原子替换全部本地会话与附件，保留 API Key 和其他设置。 */
 export const clearHistory = (): Promise<void> =>
   enqueueBackup(async () => {

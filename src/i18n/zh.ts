@@ -108,7 +108,9 @@ export const zh = {
   historyImport: '导入历史对话',
   historyImportConfirm: '确认导入',
   historyImportConfirmTitle: '确认导入历史对话？',
-  historyImportConfirmDescription: '上传的历史对话会覆盖当前所有对话记录，是否确认导入？',
+  historyImportConfirmDescription:
+    '上传的历史对话会覆盖当前所有对话记录，是否确认导入？导入不会保留会话的模型与请求参数，导入后各会话按当前全局默认运行。',
+  historyImportEmptyConfirmDescription: '该归档不包含任何对话，导入后将清空本地记录。是否继续？',
   historyImportDescription: '导入历史对话会覆盖全部本地对话和附件，支持 DeepSeek 导出的 ZIP 文件。',
   historyImportedOne: '已导入 1 个对话',
   historyImported: '已导入 {count} 个对话',

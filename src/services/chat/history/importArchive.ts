@@ -83,6 +83,20 @@ export const checkArchiveFormat = async (file: File): Promise<void> => {
 }
 
 /**
+ * 只统计会话条目数：只读中央目录，不解析内容，也不做格式校验。
+ * 供导入确认框区分空归档；读取失败时照常由导入阶段报错。
+ */
+export const countSessions = async (file: File): Promise<number> => {
+  let count = 0
+  for await (const entry of readArchive(file)) {
+    if (parseSessionPath(entry.path) !== null) {
+      count += 1
+    }
+  }
+  return count
+}
+
+/**
  * 按会话读取 JSON 和对应文件，保留归档物理顺序的格式校验。
  * 也支持会话与图片交错排列、index 位于末尾的条目顺序。
  * 写入导入暂存存储；调用方负责先清空暂存，成功后替换正式数据，失败时清理暂存。
