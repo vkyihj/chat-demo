@@ -108,6 +108,17 @@ export const importArchive = async (
   const maxSessionBatchBytes = 2 * 1024 * 1024
   let sessionBatch: Session[] = []
   let sessionBatchBytes = 0
+  // 进度按时间节流：小归档也能看到逐会话的中间帧，大归档不会因此频繁重渲染。
+  const progressInterval = 100
+  let lastProgressAt = 0
+  const reportProgress = () => {
+    const now = Date.now()
+    if (!onProgress || now - lastProgressAt < progressInterval) {
+      return
+    }
+    lastProgressAt = now
+    onProgress(imported.size, totalSessions)
+  }
   const flushSessions = async () => {
     if (!sessionBatch.length) {
       return
@@ -191,6 +202,7 @@ export const importArchive = async (
           const id = local.images.get(fileEntry.path)
           await (id === undefined ? skipEntry(fileEntry) : saveImage(fileEntry, id))
         }
+        reportProgress()
         for (const message of local.session.messages) {
           if (message.role !== 'user') {
             continue

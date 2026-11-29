@@ -536,7 +536,7 @@ const ImportHistory = ({
               }
             }}
           />
-          {progress?.total !== undefined && (
+          {progress?.total !== undefined && progress.total > 0 && (
             <div className={styles.importProgress}>
               <div
                 className={styles.importTrack}
