@@ -1,0 +1,170 @@
+name: Release fork build
+
+# 推 v*-fork.* 标签时，把该提交已部署的 Pages 产物打包成 pre-release；
+# 也可以用 workflow_dispatch 指定 tag + dry_run 做试跑。
+on:
+  push:
+    tags: ['v*-fork.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要试跑或发布的 tag，例如 v0.1.4-fork.2'
+        required: true
+        type: string
+      dry_run:
+        description: '只下载、打包并上传产物，不创建 Release'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Resolve tag
+        id: tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$REF_NAME"
+          fi
+          case "$tag" in
+            v*-fork.*) ;;
+            *) echo "tag 必须匹配 v*-fork.*：$tag" >&2; exit 1 ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      # 脚本和 dry-run 逻辑来自工作流所在版本；tag 可能早于脚本加入。
+      - name: Check out workflow tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .release-tools
+          fetch-depth: 1
+
+      - name: Resolve commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check version matches tag
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json | head -1)
+          if [ -z "$version" ] || [ "v$version" != "$TAG" ]; then
+            echo "package.json 的 v$version 与 tag $TAG 不一致" >&2
+            exit 1
+          fi
+
+      - name: Check tag is on main
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${TAG}" --jq .status)
+          case "$status" in
+            behind|identical) ;;
+            *) echo "tag $TAG 不在 main 上（compare status: $status）" >&2; exit 1 ;;
+          esac
+
+      - name: Download deployed build
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          mkdir -p artifacts
+          if ! bash .release-tools/scripts/download-pages-artifact.sh \
+            --repo "$GITHUB_REPOSITORY" \
+            --commit "${{ steps.commit.outputs.sha }}" \
+            --out-dir artifacts \
+            --zip --sha256 > artifacts/download.log 2>&1; then
+            cat artifacts/download.log
+            exit 1
+          fi
+          cat artifacts/download.log
+          zip=$(sed -n 's/^ZIP=//p' artifacts/download.log | tail -1)
+          sha=$(sed -n 's/^SHA256=//p' artifacts/download.log | tail -1)
+          if [ -z "$zip" ] || [ -z "$sha" ]; then
+            echo "未从脚本输出解析到 ZIP/SHA256" >&2
+            exit 1
+          fi
+          asset="chat-demo-${TAG}.zip"
+          mv "$zip" "$asset"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Write release notes
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          SHA: ${{ steps.artifact.outputs.sha }}
+          COMMIT: ${{ steps.commit.outputs.sha }}
+        run: |
+          version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json | head -1)
+          base=${version%%-fork.*}
+          prev=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          {
+            echo "**fork 构建，非 DeepSeek 官方发布。**"
+            echo
+            echo "基于上游 deepseek-ai/chat-demo v${base} 构建，版本号加 -fork.N 后缀以与官方版本区分。"
+            echo
+            echo "产物说明："
+            echo
+            echo "- 静态站点 ZIP，解压后双击 index.html 即可使用，无需安装或构建"
+            echo "- 首次使用请在「设置」中填写 API Key"
+            echo "- 构建来源：commit ${COMMIT}"
+            echo "- SHA-256：${SHA}"
+            if [ -n "$prev" ]; then
+              echo
+              echo "本版本提交（${prev}..${TAG}）："
+              echo
+              git log --format='- %s' "${prev}..${TAG}"
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Upload package (dry run)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v5.0.0
+        with:
+          name: release-package
+          path: chat-demo-*.zip
+          retention-days: 3
+
+      - name: Create release
+        if: ${{ !inputs.dry_run }}
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          ASSET: ${{ steps.artifact.outputs.asset }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG 已存在，跳过"
+            exit 0
+          fi
+          gh release create "$TAG" "$ASSET" \
+            --verify-tag \
+            --title "$TAG" \
+            --prerelease \
+            --notes-file release-notes.md
