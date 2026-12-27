@@ -35,6 +35,7 @@ import {
   toSessionSummary,
   type AssistantMessage,
   type FileAttachment,
+  type ImageSearchRecord,
   type Message,
   type Session,
   type SessionSummary,
@@ -851,6 +852,25 @@ export const resetSessionParams = (sessionId: string) => {
     return next
   })
   persist(sessionId)
+}
+
+/** 每个会话保留的图片搜索记录上限；更早的记录随新搜索移除 */
+const IMAGE_SEARCH_LIMIT = 20
+
+/** 保存一次图片搜索记录（最新的在前），随会话写入本地存储；会话不可写时返回 false */
+export const saveImageSearch = (sessionId: string, record: ImageSearchRecord): boolean => {
+  if (get().importingHistory || deletingSessions.has(sessionId) || !getSession(sessionId)) {
+    return false
+  }
+  updateSession(sessionId, (session) => ({
+    ...session,
+    imageSearches: [
+      record,
+      ...(session.imageSearches ?? []).filter((item) => item.id !== record.id),
+    ].slice(0, IMAGE_SEARCH_LIMIT),
+  }))
+  persist(sessionId)
+  return true
 }
 
 /**

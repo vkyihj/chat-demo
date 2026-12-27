@@ -93,6 +93,13 @@ This fork changes how messages are sent compared with upstream:
   server still reports those features as unavailable, the client narrows the
   model's capabilities and retries once.
 
+The fork also adds an image search entry (the image search button next to the input box):
+
+- Text to image: describe what you are looking for and call the Search API directly (`POST /v1/tools/search`, `text_to_image`), billed per successful request.
+- Image to image: upload an image or pick one from the chat (`image_to_image`), optionally drag to select a region or enter relative coordinates (`x_min` / `y_min` / `x_max` / `y_max`, 0–1) to search only part of the image, and add a text description. Leave it empty to search the whole image.
+- Results are shown as image cards (including the text and images returned by `need_content`). Each search is stored locally with the current chat and can be reopened from the dialog; it is not written to history ZIP exports.
+- Search result cards for image searches triggered by the model in chat now show the recalled original image (`image_url`).
+
 ## License
 
 [MIT](LICENSE). The build copies the license to `dist/LICENSE`; include it when distributing the app. Third-party dependencies are subject to their own licenses.

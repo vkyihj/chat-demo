@@ -107,7 +107,8 @@ const readBlock = (value: unknown): OutputBlockStart | null => {
             isNullableString(item.snippet) &&
             isNullableString(item.site_name) &&
             isNullableString(item.site_icon) &&
-            isNullableString(item.page_age)
+            isNullableString(item.page_age) &&
+            isOptionalString(item.image_url)
           )
         }),
       } as OutputBlockStart

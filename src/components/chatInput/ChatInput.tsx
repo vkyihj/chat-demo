@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 import {
   IconChevronDownOutline14,
   IconGlobeLanguageOutline14,
+  IconImageSearchOutline16,
   IconPaperclipOutline16,
   IconSendOutline16,
   IconStopFill16,
@@ -32,6 +33,7 @@ import { showToast } from '../base/toastState.js'
 import { ACCEPT, useUploads } from '../../services/attachments.js'
 import { DraftAttachments } from './DraftAttachments.js'
 import { ParamsPanel } from './ParamsPanel.js'
+import { ImageSearchModal } from '../imageSearch/ImageSearchModal.js'
 import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
@@ -66,6 +68,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const serverToolsSupported = model.capabilities.serverTools
   const searchActive = serverToolsSupported && params.search
   const [paramsOpen, setParamsOpen] = useState(false)
+  const [imageSearchOpen, setImageSearchOpen] = useState(false)
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -314,6 +317,14 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           <IconButton
             size="m"
             tone="primary"
+            icon={<IconImageSearchOutline16 />}
+            tooltip={t('imageSearch')}
+            disabled={importingHistory}
+            onClick={() => ensureApiKey() && setImageSearchOpen(true)}
+          />
+          <IconButton
+            size="m"
+            tone="primary"
             icon={<IconPaperclipOutline16 />}
             tooltip={t('uploadFile')}
             disabled={importingHistory}
@@ -357,6 +368,11 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       </div>
       {dragging ? <DragMask /> : null}
       <ParamsPanel open={paramsOpen} sessionId={sessionId} onClose={() => setParamsOpen(false)} />
+      <ImageSearchModal
+        open={imageSearchOpen}
+        sessionId={sessionId}
+        onClose={() => setImageSearchOpen(false)}
+      />
     </div>
   )
 }

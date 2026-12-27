@@ -1,5 +1,6 @@
 import type { TranslationMessage } from '../../i18n/index.js'
 import type { ApiErrorKind } from '../api/client.js'
+import type { ImageSearchRegion, ImageSearchResult, ImageSearchType } from '../api/imageSearch.js'
 import type { ChatParams } from '../params.js'
 import type {
   ChatModel,
@@ -110,6 +111,20 @@ export type AssistantMessage = MessageBranch & {
 
 export type Message = UserMessage | AssistantMessage
 
+/** 一次图片搜索（直连 Search API）的记录，随会话保存在本地；不写入历史归档导出。 */
+export type ImageSearchRecord = {
+  id: string
+  createdAt: number
+  type: ImageSearchType
+  /** 以文搜图的搜索词；以图搜图时可为空串 */
+  query: string
+  /** 以图搜图所用查询图片的缩略图（data URL），仅用于记录展示 */
+  queryImage?: string
+  /** 以图搜图时只搜索的区域（相对坐标） */
+  region?: ImageSearchRegion
+  results: ImageSearchResult[]
+}
+
 export type Session = {
   id: string
   title: string
@@ -121,6 +136,8 @@ export type Session = {
   rootMessageId?: string | null
   /** 本会话覆盖的请求参数；缺省字段由全局默认补足，undefined 表示完全跟随全局 */
   params?: ChatParams
+  /** 本会话的图片搜索记录，最新的在前；旧数据缺省 */
+  imageSearches?: ImageSearchRecord[]
 }
 
 /** 会话列表元数据；消息只在打开会话时加载。 */

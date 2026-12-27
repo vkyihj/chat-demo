@@ -543,3 +543,31 @@ export const IconToastError16 = () => (
     />
   </svg>
 )
+
+/** 图片搜索入口：图片叠加放大镜 */
+export const IconImageSearchOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M13.5 7.25V3.75C13.5 3.06 12.94 2.5 12.25 2.5H3.25C2.56 2.5 2 3.06 2 3.75V11.25C2 11.94 2.56 12.5 3.25 12.5H6.4"
+      stroke="currentColor"
+      strokeWidth={1.3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M2.3 10.6L5.2 7.9C5.5 7.61 5.99 7.65 6.29 7.95L7.9 9.6"
+      stroke="currentColor"
+      strokeWidth={1.3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx={5.25} cy={5.25} r={1} fill="currentColor" />
+    <circle cx={11.5} cy={11.5} r={2.2} stroke="currentColor" strokeWidth={1.4} />
+    <path
+      d="M13.15 13.15L14.6 14.6"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+    />
+  </svg>
+)

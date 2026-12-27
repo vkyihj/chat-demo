@@ -8,6 +8,7 @@ declare const styles: {
   readonly "date": string;
   readonly "title": string;
   readonly "snippet": string;
+  readonly "image": string;
 };
 export = styles;
 
