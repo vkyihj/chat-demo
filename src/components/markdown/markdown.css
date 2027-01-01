@@ -334,7 +334,28 @@
   border-top-right-radius: var(--dsl-code-block-border-radius);
 }
 
-.md-code-block > pre {
+.md-code-block-body {
+  position: relative;
+}
+
+.md-code-block-body.is-collapsed {
+  max-height: 192px;
+  overflow: hidden;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 48px;
+    background: linear-gradient(180deg, transparent, var(--dsw-alias-markdown-code-block));
+    pointer-events: none;
+  }
+}
+
+.md-code-block-body > pre {
   font: var(--dsl-code-block-content-font);
   padding: 16px;
   margin: 0 !important;
