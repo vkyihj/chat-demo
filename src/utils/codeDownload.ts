@@ -1,0 +1,103 @@
+/** 代码块语言名 → 下载文件后缀（与 Markdown 里的语言写法和 highlight.ts 的别名保持一致） */
+const extensions: Record<string, string> = {
+  // 纯文本
+  txt: 'txt',
+  // 标记 / 样式 / 配置
+  markup: 'html',
+  html: 'html',
+  xml: 'xml',
+  svg: 'svg',
+  vue: 'vue',
+  svelte: 'svelte',
+  css: 'css',
+  scss: 'scss',
+  json: 'json',
+  yaml: 'yaml',
+  yml: 'yaml',
+  toml: 'toml',
+  ini: 'ini',
+  diff: 'diff',
+  graphql: 'graphql',
+  protobuf: 'proto',
+  nginx: 'conf',
+  terraform: 'tf',
+  hcl: 'tf',
+  // 脚本 / 编程语言
+  bash: 'sh',
+  sh: 'sh',
+  shell: 'sh',
+  zsh: 'sh',
+  javascript: 'js',
+  js: 'js',
+  jsx: 'jsx',
+  typescript: 'ts',
+  ts: 'ts',
+  tsx: 'tsx',
+  python: 'py',
+  py: 'py',
+  ruby: 'rb',
+  rb: 'rb',
+  php: 'php',
+  perl: 'pl',
+  lua: 'lua',
+  r: 'r',
+  matlab: 'm',
+  julia: 'jl',
+  go: 'go',
+  golang: 'go',
+  rust: 'rs',
+  rs: 'rs',
+  c: 'c',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  cc: 'cpp',
+  cplusplus: 'cpp',
+  csharp: 'cs',
+  cs: 'cs',
+  'c#': 'cs',
+  java: 'java',
+  kotlin: 'kt',
+  kt: 'kt',
+  scala: 'scala',
+  swift: 'swift',
+  dart: 'dart',
+  objectivec: 'm',
+  objc: 'm',
+  haskell: 'hs',
+  hs: 'hs',
+  elixir: 'ex',
+  erlang: 'erl',
+  clojure: 'clj',
+  ocaml: 'ml',
+  zig: 'zig',
+  nix: 'nix',
+  solidity: 'sol',
+  groovy: 'groovy',
+  coffeescript: 'coffee',
+  powershell: 'ps1',
+  sql: 'sql',
+  latex: 'tex',
+  tex: 'tex',
+  assembly: 'asm',
+  asm: 'asm',
+  // 文档 / 特殊
+  markdown: 'md',
+  md: 'md',
+  mermaid: 'mmd',
+  makefile: 'mk',
+  mk: 'mk',
+  docker: 'dockerfile',
+  dockerfile: 'dockerfile',
+}
+
+/** 下载文件名后缀：优先按语言名映射为真实文件后缀，未收录的语言保留合法 token，其余回落 txt */
+export const getDownloadExtension = (infostring: string) => {
+  const lang = infostring.trim().toLowerCase()
+  if (lang === '' || lang === 'text' || lang === 'plaintext') {
+    return 'txt'
+  }
+  if (Object.hasOwn(extensions, lang)) {
+    return extensions[lang]
+  }
+  return /^[a-z0-9_+-]+$/.test(lang) ? lang : 'txt'
+}

@@ -10,22 +10,14 @@ import {
 import { IconCheckOutline16, IconCopyOutline16, IconDownloadOutline16 } from '../base/icons.js'
 import { showToast } from '../base/toastState.js'
 import { copyText } from '../../utils/clipboard.js'
+import { getDownloadExtension } from '../../utils/codeDownload.js'
 import { MermaidDiagram } from './MermaidDiagram.js'
 import styles from './CodeBlock.module.css'
 
 /** 超过该行数的代码块默认收起 */
 const COLLAPSE_LINE_THRESHOLD = 12
 
-/** 下载文件名后缀：只接受字母、数字和 _ + -，其余回落 txt */
-const getDownloadExtension = (infostring: string) => {
-  const ext = infostring.trim().toLowerCase()
-  if (ext === '' || ext === 'text' || ext === 'plaintext') {
-    return 'txt'
-  }
-  return /^[a-z0-9_+-]+$/.test(ext) ? ext : 'txt'
-}
-
-/** 用 Blob 下载原始代码，文件名 code.<lang> */
+/** 用 Blob 下载原始代码，文件名 code.<后缀> */
 const downloadCode = (code: string, infostring: string) => {
   const url = URL.createObjectURL(new Blob([code], { type: 'text/plain;charset=utf-8' }))
   const link = document.createElement('a')
